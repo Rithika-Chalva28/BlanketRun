@@ -67,9 +67,10 @@ python -m http.server 5500
 
 Open http://localhost:5500. The app uses the deployed API set in `frontend/js/config.js`, so anything you submit is saved there. To try it with in-browser demo data instead, set `USE_MOCK: true`.
 
-## Current limitations
+## What's next
 
-This is a hackathon prototype:
 
-- The API has no sign-in, so anyone with the URL can read and write data, including any contact details entered. Use test data only.
-- The rule-based parser can pick up extra words as part of the location, so check the pre-filled form before submitting.
+- Sign-in for donors, requesters and volunteers, to protect contact details
+- Smarter location detection from typed requests
+
+*This is a hackathon prototype, so please use test data only.*
