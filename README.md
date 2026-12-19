@@ -72,5 +72,3 @@ Open http://localhost:5500. The app uses the deployed API set in `frontend/js/co
 
 - Sign-in for donors, requesters and volunteers, to protect contact details
 - Smarter location detection from typed requests
-
-*This is a hackathon prototype, so please use test data only.*
