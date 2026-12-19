@@ -1,0 +1,2 @@
+{"rawPath": "/requests", "requestContext": {"stage": "$default", "http": {"method": "POST"}},
+ "body": "{\"free_text\": \"Need 15 blankets urgently at the bus stop near Kashmere Gate, Delhi for 20 homeless people\"}"}
