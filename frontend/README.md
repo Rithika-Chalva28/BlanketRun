@@ -51,7 +51,7 @@ Fonts load from Google Fonts and map tiles from OpenStreetMap (both need interne
 2. Put it somewhere simple, for example `D:\NAAC\blanket-run-frontend`.
 
 ## Step 2 - Run it on your laptop with demo data (no backend needed)
-`js/config.js` ships with `USE_MOCK: true`, so it works right away.
+`js/config.js` points at the live API. To use demo data, first set `USE_MOCK: true`.
 
 **Option A (demo data only):** double-click `index.html`. This works ONLY while `USE_MOCK: true`.
 With the live API, a double-clicked file is blocked by the browser (CORS, origin `null`), so use Option B.
