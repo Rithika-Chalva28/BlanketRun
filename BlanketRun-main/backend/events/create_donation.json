@@ -1,2 +1,0 @@
-{"rawPath": "/donations", "requestContext": {"stage": "$default", "http": {"method": "POST"}},
- "body": "{\"donor_name\": \"Test Donor\", \"item_type\": \"blanket\", \"quantity\": 10, \"pickup_area\": \"Connaught Place\", \"city\": \"Delhi\", \"lat\": 28.63, \"lon\": 77.21}"}
