@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>❄</text></svg>" />
+  <title>Blanket Run - Warmth where it's coldest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/"><span class="flake">❄</span> Blanket Run</a>
+    <nav id="nav">
+      <a href="#/" data-i18n="nav_overview">Overview</a>
+      <a href="#/donate" data-i18n="nav_donate">Donate</a>
+      <a href="#/request" data-i18n="nav_request">Request help</a>
+      <a href="#/matches" data-i18n="nav_matches">Matches</a>
+      <a href="#/deliveries" data-i18n="nav_deliveries">Deliveries</a>
+      <a href="#/map" data-i18n="nav_map">Live map</a>
+      <a href="#/impact" data-i18n="nav_impact">Impact</a>
+      <a href="#/browse" data-i18n="nav_browse">Browse &amp; track</a>
+    </nav>
+    <button id="lang-btn" class="lang" type="button" aria-label="Switch language">हिंदी</button>
+    <span id="mode-badge" class="mode"></span>
+  </header>
+
+  <main id="app"></main>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <div class="snowdrift" aria-hidden="true">
+    <svg viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0,70 C120,30 240,100 380,70 C520,40 600,95 760,72 C920,48 1010,100 1160,70 C1290,45 1370,85 1440,60 L1440,120 L0,120 Z" fill="#f4f9ff"/><path d="M0,92 C160,70 300,110 460,92 C640,72 760,112 940,94 C1110,78 1260,112 1440,90 L1440,120 L0,120 Z" fill="#ffffff"/></svg>
+  </div>
+  <footer class="footer">
+    <span data-i18n="footer_built">Built for WeMakeDevs AWS Winter · API Gateway · Lambda · DynamoDB · Bedrock</span>
+    <button id="reset-mock" class="link-btn" data-i18n="reset_demo" hidden>Reset demo data</button>
+  </footer>
+
+  <!-- Order matters -->
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="js/snow.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/mock.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/pages-extra.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
