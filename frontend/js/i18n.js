@@ -65,6 +65,9 @@ const I18N = {
     map_failed: "The map library could not load.", legend: "Legend", legend_request: "Request", legend_covered: "Request covered",
     legend_donation: "Donation", legend_match: "Suggested match", layer_requests: "Requests", layer_donations: "Donations",
     layer_matches: "Suggested matches", map_stat_donors: "Donations with stock", map_stat_matches: "Suggested matches",
+    layer_cold: "Cold regions", legend_cold: "Lowest temperature, next 3 days",
+    cold_note: "Lowest forecast temperature over the next 3 days.", cold_nearby: "Within 100 km: {req} open requests, {don} donations with stock",
+    cold_failed: "Could not load the cold forecast",
     coldest: "Coldest forecast", coldest_at: "Coldest: {place}",
 
     impact_title: "Impact", impact_sub: "What Blanket Run has done so far, updated from live data.",
@@ -154,6 +157,9 @@ const I18N = {
     map_failed: "नक्शा लोड नहीं हो सका।", legend: "संकेत", legend_request: "अनुरोध", legend_covered: "अनुरोध पूरा",
     legend_donation: "दान", legend_match: "सुझाया गया मिलान", layer_requests: "अनुरोध", layer_donations: "दान",
     layer_matches: "सुझाए गए मिलान", map_stat_donors: "स्टॉक वाले दान", map_stat_matches: "सुझाए गए मिलान",
+    layer_cold: "ठंडे इलाके", legend_cold: "अगले 3 दिनों का सबसे कम तापमान",
+    cold_note: "अगले 3 दिनों के पूर्वानुमान का सबसे कम तापमान।", cold_nearby: "100 किमी के भीतर: {req} खुले अनुरोध, {don} स्टॉक वाले दान",
+    cold_failed: "ठंड का पूर्वानुमान लोड नहीं हो सका",
     coldest: "सबसे ठंडा पूर्वानुमान", coldest_at: "सबसे ठंडा: {place}",
 
     impact_title: "प्रभाव", impact_sub: "Blanket Run ने अब तक क्या किया, लाइव डेटा से।",

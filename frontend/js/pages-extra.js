@@ -5,6 +5,36 @@
 let _map = null;
 window.teardownMap = () => { if (_map) { _map.remove(); _map = null; } };
 
+// Cold regions: lowest forecast temperature over the next 3 days for North Indian places (Open-Meteo, no key).
+const COLD_PLACES = [
+  ["Leh", 34.15, 77.58], ["Kargil", 34.56, 76.13], ["Srinagar", 34.08, 74.80], ["Jammu", 32.73, 74.86],
+  ["Manali", 32.24, 77.19], ["Dharamshala", 32.22, 76.32], ["Shimla", 31.10, 77.17], ["Amritsar", 31.63, 74.87],
+  ["Chandigarh", 30.73, 76.78], ["Dehradun", 30.32, 78.03], ["Nainital", 29.38, 79.46], ["Delhi", 28.61, 77.21],
+  ["Bikaner", 28.02, 73.31], ["Jaipur", 26.91, 75.79], ["Agra", 27.18, 78.01], ["Lucknow", 26.85, 80.95],
+  ["Gwalior", 26.22, 78.18], ["Kanpur", 26.45, 80.33], ["Varanasi", 25.32, 82.97], ["Patna", 25.59, 85.14],
+  ["Bhopal", 23.26, 77.41],
+];
+const COLD_BANDS = [[0, "#b388ff", "\u2264 0\u00b0C"], [5, "#4d7cff", "0 to 5\u00b0C"], [10, "#38b6ff", "5 to 10\u00b0C"], [15, "#9fe3ff", "10 to 15\u00b0C"], [Infinity, "#cfd8e3", "> 15\u00b0C"]];
+const coldColor = (c) => COLD_BANDS.find(([max]) => c <= max)[1];
+let _coldCache = null;
+
+async function coldForecast() {
+  if (_coldCache && Date.now() - _coldCache.at < 30 * 60 * 1000) return _coldCache.data;
+  const q = new URLSearchParams({
+    latitude: COLD_PLACES.map((p) => p[1]).join(","), longitude: COLD_PLACES.map((p) => p[2]).join(","),
+    daily: "temperature_2m_min", forecast_days: "3", timezone: "auto",
+  });
+  const res = await fetch(`https://api.open-meteo.com/v1/forecast?${q}`);
+  if (!res.ok) throw new Error(`Open-Meteo ${res.status}`);
+  const data = (await res.json()).map((x, i) => {
+    const temps = (x.daily?.temperature_2m_min || []).filter((v) => v != null);
+    const [name, lat, lon] = COLD_PLACES[i];
+    return temps.length ? { name, lat, lon, min: Math.min(...temps) } : null;
+  }).filter(Boolean);
+  _coldCache = { at: Date.now(), data };
+  return data;
+}
+
 function mapLegend() {
   const ctl = L.control({ position: "bottomright" });
   ctl.onAdd = () => {
@@ -19,7 +49,9 @@ function legendHTML() {
       ${["critical", "high", "medium", "low"].map((p) => `<div><span class="lg-dot" style="background:${PRIORITY_COLORS[p]}"></span>${t("legend_request")} · ${esc(tv("prio", p))}</div>`).join("")}
       <div><span class="lg-dot covered"></span>${t("legend_covered")}</div>
       <div><span class="lg-dot donation"></span>${t("legend_donation")}</div>
-      <div><span class="lg-line"></span>${t("legend_match")}</div>`;
+      <div><span class="lg-line"></span>${t("legend_match")}</div>
+      <strong>${t("legend_cold")}</strong>
+      ${COLD_BANDS.map(([, color, label]) => `<div><span class="lg-dot" style="background:${color}"></span>${esc(label)}</div>`).join("")}`;
 }
 
 async function pageMap() {
@@ -39,21 +71,50 @@ async function pageMap() {
     maxZoom: 18,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   }).addTo(_map);
+  _map.createPane("cold").style.zIndex = 350; // under the pins and match lines
+  const coldLayer = L.layerGroup().addTo(_map);
   const reqLayer = L.layerGroup().addTo(_map);
   const donLayer = L.layerGroup().addTo(_map);
   const lineLayer = L.layerGroup().addTo(_map);
   L.control.layers(null, {
-    [t("layer_requests")]: reqLayer, [t("layer_donations")]: donLayer, [t("layer_matches")]: lineLayer,
+    [t("layer_cold")]: coldLayer, [t("layer_requests")]: reqLayer, [t("layer_donations")]: donLayer, [t("layer_matches")]: lineLayer,
   }, { collapsed: window.innerWidth < 640 }).addTo(_map);
   mapLegend().addTo(_map);
   let fitted = false;
   const has = (o) => o && o.lat != null && o.lon != null;
+  let requests = [], donations = [];
+  const near = (p, list) => list.filter((o) => has(o) && L.latLng(p.lat, p.lon).distanceTo([o.lat, o.lon]) <= 100000);
+
+  // Drawn separately so a weather outage never hides the donors and requesters.
+  const loadCold = async () => {
+    try {
+      const places = await coldForecast();
+      if (!_map) return;
+      coldLayer.clearLayers();
+      for (const p of places) {
+        const color = coldColor(p.min);
+        const label = `${p.name}: ${Math.round(p.min)}\u00b0C`;
+        L.circle([p.lat, p.lon], { pane: "cold", radius: 70000, color, weight: 1, fillColor: color, fillOpacity: 0.35 })
+          .bindTooltip(esc(label), { sticky: true })
+          .bindPopup(() => {
+            const open = near(p, requests).filter((r) => r.status !== "fulfilled");
+            const stock = near(p, donations).filter((d) => d.remaining_quantity > 0);
+            return `<strong>${esc(label)}</strong><br>${esc(t("cold_note"))}<br>
+              ${esc(t("cold_nearby", { req: open.length, don: stock.length }))}`;
+          })
+          .addTo(coldLayer);
+      }
+    } catch (e) {
+      toast(`${t("cold_failed")}: ${e.message}`, "error");
+    }
+  };
 
   const load = async () => {
     if (!_map) return;
     try {
       const [don, req, mat] = await Promise.all([BlanketRunAPI.listDonations(), BlanketRunAPI.listRequests(), BlanketRunAPI.getMatches()]);
       if (!_map) return;
+      requests = req.items; donations = don.items;
       reqLayer.clearLayers(); donLayer.clearLayers(); lineLayer.clearLayers();
       const donById = Object.fromEntries(don.items.map((x) => [x.id, x]));
       const reqById = Object.fromEntries(req.items.map((x) => [x.id, x]));
@@ -96,7 +157,8 @@ async function pageMap() {
       toast(`${t("load_failed")}: ${e.message}`, "error");
     }
   };
-  setupLive(document.getElementById("live-slot"), load);
+  setupLive(document.getElementById("live-slot"), () => { loadCold(); return load(); });
+  loadCold();
   load();
 }
 
